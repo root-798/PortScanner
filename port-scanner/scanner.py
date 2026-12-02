@@ -1,15 +1,32 @@
 import socket
+DEFAULT_TIMEOUT = 1.0
 
-HOST = "127.0.0.1"
-PORT = 8000
+def check_port(host, port, timeout = DEFAULT_TIMEOUT):
+    """Try one TCP connection and classify the result."""
+    client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    client.settimeout(timeout)
+    try:
+        result = client.connect_ex((host, port))
+        if result == 0:
+            return "open"
+        return "closed"
+    except socket.timeout:
+        return "no-response"
+    finally:
+        client.close()
 
-client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-client.settimeout(2.0)
-result = client.connect_ex((HOST, PORT))
-client.close()
 
-if result == 0:
-   print(f"Port {PORT} on {HOST} is OPEN")
-else:
-   print(f"Port {PORT} on {HOST} is closed (code {result})")
+def scan_ports(host, ports, timeout = DEFAULT_TIMEOUT):
+    """Check every port. Returns a list of (port, status) tuples."""
+    results = []
+    for port in ports:
+        status = check_port(host, port, timeout)
+        results.append((port, status))
+    return results
+
+if __name__ == "__main__":
+   demo_ports = [21, 22, 80, 443, 8000]
+
+   for port, status in scan_ports("127.0.0.1", demo_ports):
+       print(f"Port {port}: {status}")
    
