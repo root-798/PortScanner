@@ -66,3 +66,30 @@ python main.py --help
 | 445 | SMB |
 | 3306 | MySQL |
 | 3389 | RDP |
+
+### Banner Grabbing
+- Retrieves service banners from open TCP ports.
+- Identifies service information and software versions.
+- Handles connection timeouts and network errors.
+- Supports SSH, FTP, and other services that send greetings automatically.
+
+**Usage:**
+```bash
+python banner.py --host scanme.nmap.org --port 22
+```
+
+**Example Output:**
+```text
+Banner from scanme.nmap.org:22:
+  SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.4
+```
+
+**Project Structure:**
+```text
+port-scanner/
+├── main.py
+├── scanner.py
+├── utils.py
+├── banner.py
+└── README.md
+```
