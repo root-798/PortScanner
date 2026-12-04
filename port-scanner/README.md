@@ -23,6 +23,7 @@ port-scanner/
 ├── scanner.py
 ├── main.py
 ├── utils.py
+├── banner.py
 └── README.md
 ```
 
@@ -82,14 +83,4 @@ python banner.py --host scanme.nmap.org --port 22
 ```text
 Banner from scanme.nmap.org:22:
   SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.4
-```
-
-**Project Structure:**
-```text
-port-scanner/
-├── main.py
-├── scanner.py
-├── utils.py
-├── banner.py
-└── README.md
 ```
