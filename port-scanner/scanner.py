@@ -4,9 +4,8 @@ import socket
 
 import utils
 
-DEFAULT_TIMEOUT = 1.0
 
-def check_port(host, port, timeout = DEFAULT_TIMEOUT):
+def check_port(host, port, timeout = utils.DEFAULT_TIMEOUT):
     """Try one TCP connection and classify the result."""
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client:
@@ -25,7 +24,7 @@ def check_port(host, port, timeout = DEFAULT_TIMEOUT):
         return utils.ERROR
     
 
-def scan_ports(host, ports, timeout = DEFAULT_TIMEOUT):
+def scan_ports(host, ports, timeout = utils.DEFAULT_TIMEOUT):
     """Check every port. Returns a list of (port, status) tuples."""
     results = []
     for port in ports:

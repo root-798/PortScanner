@@ -7,6 +7,7 @@ CLOSED = "closed"
 NO_RESPONSE = "no-response"
 BLOCKED = "blocked"
 ERROR = "error"
+DEFAULT_TIMEOUT = 2.0
 
 WELL_KNOWN_PORTS ={
     21: "FTP",

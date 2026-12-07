@@ -2,9 +2,10 @@
 
 import socket
 
-DEFAULT_TIMEOUT = 3.0
+import utils
 
-def grab_banner(host, port, timeout=DEFAULT_TIMEOUT):
+
+def grab_banner(host, port, timeout=utils.DEFAULT_TIMEOUT):
    """Connect and read the greeting a service volunteers. None if silent."""
    try:
        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client:
@@ -21,7 +22,7 @@ def grab_banner(host, port, timeout=DEFAULT_TIMEOUT):
        return None
    return data.decode(errors="replace").strip()
 
-def http_banner(host, port=80, timeout=DEFAULT_TIMEOUT):
+def http_banner(host, port=80, timeout=utils.DEFAULT_TIMEOUT):
    """Send a raw GET and return the response head as text. None on failure."""
    request = (
        f"GET / HTTP/1.1\r\n"
