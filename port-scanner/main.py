@@ -2,8 +2,10 @@
 
 import argparse
 import sys
+
 import scanner
 import utils
+
 
 def main():
     parser = argparse.ArgumentParser(description="Scan TCP ports on a host.")

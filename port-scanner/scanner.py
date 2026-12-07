@@ -2,6 +2,8 @@
 
 import socket
 
+import utils
+
 DEFAULT_TIMEOUT = 1.0
 
 def check_port(host, port, timeout = DEFAULT_TIMEOUT):
@@ -11,16 +13,16 @@ def check_port(host, port, timeout = DEFAULT_TIMEOUT):
             client.settimeout(timeout)
             result = client.connect_ex((host, port))
         if result == 0:
-            return "open"
+            return utils.OPEN
         if result in (10013,13,1):
-            return "blocked"
-        return "closed"
+            return utils.BLOCKED
+        return utils.CLOSED
     except TimeoutError:
-        return "no-response"
+        return utils.NO_RESPONSE
     except PermissionError:
-        return "blocked"
+        return utils.BLOCKED
     except OSError:
-        return "error"
+        return utils.ERROR
     
 
 def scan_ports(host, ports, timeout = DEFAULT_TIMEOUT):
