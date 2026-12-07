@@ -27,7 +27,7 @@ def main():
     results = scanner.scan_ports(args.host, ports, args.timeout)
     watch.stop()
 
-    open_count = sum(1 for _, status in results if status == "open")
+    open_count = sum(1 for _, status in results if status == utils.OPEN)
     print("  Port  Status        Service")
     for port, status in results:
        print(f"{port:>6}  {status:<12}  {utils.service_name(port)}")
