@@ -1,3 +1,5 @@
+"""TCP port checking: the engine of the scanner."""
+
 import socket
 
 DEFAULT_TIMEOUT = 1.0
@@ -10,8 +12,8 @@ def check_port(host, port, timeout = DEFAULT_TIMEOUT):
             result = client.connect_ex((host, port))
         if result == 0:
             return "open"
-            if result in (10013,13,1):
-                return "blocked"
+        if result in (10013,13,1):
+            return "blocked"
         return "closed"
     except TimeoutError:
         return "no-response"

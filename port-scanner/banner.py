@@ -1,3 +1,5 @@
+"""Banner grabbing: read the greetings services volunteer."""
+
 import socket
 
 DEFAULT_TIMEOUT = 3.0
@@ -52,7 +54,6 @@ if __name__ == "__main__":
     parser.add_argument("--http", action="store_true", help="send a GET request instead of waiting for a banner")
     args = parser.parse_args()
 
-    banner = grab_banner(args.host,args.port)
 
     if args.http:
         head = http_banner(args.host, args.port)
