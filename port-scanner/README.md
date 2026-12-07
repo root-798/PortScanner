@@ -84,3 +84,14 @@ python banner.py --host scanme.nmap.org --port 22
 Banner from scanme.nmap.org:22:
   SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.4
 ```
+
+### Error Handling and Robustness
+- Added `with` statement for automatic socket cleanup.
+- Improved port status classification:
+  - `open` – Connection successful.
+  - `closed` – Connection refused.
+  - `no-response` – Connection timed out.
+  - `blocked` – Permission denied.
+  - `error` – Other network-related errors.
+- Added specific exception handling in `scanner.py` and `banner.py`.
+- Improved banner grabbing error reporting.

@@ -1,20 +1,25 @@
 import socket
+
 DEFAULT_TIMEOUT = 1.0
 
 def check_port(host, port, timeout = DEFAULT_TIMEOUT):
     """Try one TCP connection and classify the result."""
-    client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    client.settimeout(timeout)
     try:
-        result = client.connect_ex((host, port))
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client:
+            client.settimeout(timeout)
+            result = client.connect_ex((host, port))
         if result == 0:
             return "open"
+            if result in (10013,13,1):
+                return "blocked"
         return "closed"
-    except socket.timeout:
+    except TimeoutError:
         return "no-response"
-    finally:
-        client.close()
-
+    except PermissionError:
+        return "blocked"
+    except OSError:
+        return "error"
+    
 
 def scan_ports(host, ports, timeout = DEFAULT_TIMEOUT):
     """Check every port. Returns a list of (port, status) tuples."""
