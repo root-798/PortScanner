@@ -1,8 +1,10 @@
 """Command line interface for the port scanner tool."""
 
 import argparse
+import logging
 import sys
 
+import logger as logger_setup
 import scanner
 import utils
 
@@ -12,7 +14,13 @@ def main():
     parser.add_argument("--host", required=True, help="host to scan, for example 127.0.0.1")
     parser.add_argument("--ports", default="21,22,23,25,53,80,110,143,443,445,3306,3389", help="comma separated port list")
     parser.add_argument("--timeout", type=float, default=1.0, help="seconds to wait per port")
+    parser.add_argument("--verbose", action="store_true", help="show every check on the console")
     args = parser.parse_args()
+
+    logger_setup.setup_logging(verbose=args.verbose)
+    log = logging.getLogger("portscanner")
+
+    log.debug("Starting scan of %s", args.host)
 
     try:
         ports = utils.parse_ports(args.ports)
