@@ -15,7 +15,13 @@ def main():
     parser.add_argument("--ports", default="21,22,23,25,53,80,110,143,443,445,3306,3389", help="comma separated port list")
     parser.add_argument("--timeout", type=float, default=1.0, help="seconds to wait per port")
     parser.add_argument("--verbose", action="store_true", help="show every check on the console")
+    parser.add_argument("--max-workers", type=int, default=50, help="parallel connections (1-200)")
     args = parser.parse_args()
+
+    if not 1<= args.max_workers <= 200:
+        print("--max-workers must be between 1 and 200")
+        sys.exit(2)
+
 
     logger_setup.setup_logging(verbose=args.verbose)
     log = logging.getLogger("portscanner")
@@ -32,7 +38,7 @@ def main():
     watch = utils.Stopwatch()
     watch.begin()
 
-    results = scanner.scan_ports(args.host, ports, args.timeout)
+    results = scanner.scan_ports(args.host, ports, args.timeout, max_workers=args.max_workers)
     watch.stop()
 
     open_count = sum(1 for _, status in results if status == utils.OPEN)

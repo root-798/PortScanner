@@ -3,18 +3,23 @@
 A multi-threaded TCP port scanner and banner grabber built using Python while learning networking and cybersecurity concepts.
 
 ## Features
-- Scan multiple TCP ports.
-- Configurable timeout.
+- Scan multiple TCP ports concurrently.
+- Configurable maximum number of worker threads.
+- Configurable connection timeout.
 - Command-line interface using argparse.
 - Port validation.
 - Identify common services (HTTP, HTTPS, SSH, FTP, etc.).
 - Display scan results and execution time.
+- Retrieve service banners from open ports.
+- Handle connection timeouts and network errors.
 
 ## Technologies
 - Python
 - Socket Programming
+- ThreadPoolExecutor
 - Argparse
 - TCP/IP
+- Multithreading
 
 ## Project Structure
 
@@ -29,7 +34,7 @@ port-scanner/
 
 ## Usage
 
-Scan a host:
+Scan a host using the default settings:
 
 ```bash
 python main.py --host 127.0.0.1
@@ -41,10 +46,22 @@ Scan specific ports:
 python main.py --host 127.0.0.1 --ports 22,80,443,8000
 ```
 
-Set timeout:
+Set connection timeout:
 
 ```bash
 python main.py --host 127.0.0.1 --ports 22,80,443 --timeout 2
+```
+
+Set the maximum number of concurrent workers:
+
+```bash
+python main.py --host 127.0.0.1 --max-workers 20
+```
+
+Use a smaller worker pool:
+
+```bash
+python main.py --host 127.0.0.1 --max-workers 5
 ```
 
 View help:
@@ -52,6 +69,16 @@ View help:
 ```bash
 python main.py --help
 ```
+
+## Worker Configuration
+
+| Option | Default | Allowed Values |
+|---|---:|---|
+| `--max-workers` | 50 | 1–200 |
+| `--timeout` | 1 second | Positive values |
+| `--ports` | Default port list | Comma-separated ports |
+
+The `--max-workers` option controls how many port-scanning tasks can run concurrently. The scanner uses Python's `ThreadPoolExecutor` to manage and reuse worker threads.
 
 ## Supported Services
 
@@ -75,11 +102,13 @@ python main.py --help
 - Supports SSH, FTP, and other services that send greetings automatically.
 
 **Usage:**
+
 ```bash
 python banner.py --host scanme.nmap.org --port 22
 ```
 
 **Example Output:**
+
 ```text
 Banner from scanme.nmap.org:22:
   SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.4
