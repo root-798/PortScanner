@@ -2,6 +2,7 @@
 
 import logging
 import socket
+import threading
 
 import utils
 
@@ -38,9 +39,40 @@ def scan_ports(host, ports, timeout = utils.DEFAULT_TIMEOUT):
         results.append((port, status))
     return results
 
-if __name__ == "__main__":
-   demo_ports = [21, 22, 80, 443, 8000]
+def scan_ports_threads(host, ports, timeout=utils.DEFAULT_TIMEOUT):
+    """One thread per port - naive, but honest about the idea."""
+    results = []
+    threads = []
 
-   for port, status in scan_ports("127.0.0.1", demo_ports):
-       print(f"Port {port}: {status}")
+    for port in ports:
+        thread = threading.Thread(target=_check_and_record, args=(host, port, timeout, results))
+        threads.append(thread)
+        thread.start()
+
+    for thread in threads:
+        thread.join()
+
+    results.sort()
+    return results
+
+def _check_and_record(host, port, timeout, results):
+    status = check_port(host, port, timeout)
+    results.append((port, status))
+
+if __name__ == "__main__":
+   import time
    
+   quiet_host = "10.255.255.1"   # inside your own lab range - drops packets, perfect for measuring timeouts
+   quiet_ports = list(range(21, 81))   # 60 doors, all silent
+
+   start = time.perf_counter()
+   scan_ports(quiet_host, quiet_ports, timeout=0.5)
+   serial_seconds = time.perf_counter() - start
+
+   start = time.perf_counter()
+   scan_ports_threads(quiet_host, quiet_ports, timeout=0.5)
+   threaded_seconds = time.perf_counter() - start
+
+   print(f"serial: {serial_seconds:6.2f}s")
+   print(f"threads: {threaded_seconds:6.2f}s")
+
