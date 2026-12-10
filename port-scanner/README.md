@@ -12,6 +12,7 @@ A multi-threaded TCP port scanner and banner grabber built using Python while le
 - Display scan results and execution time.
 - Retrieve service banners from open ports.
 - Handle connection timeouts and network errors.
+- Thread-safe result handling using locks and queues.
 
 ## Technologies
 - Python
@@ -20,6 +21,7 @@ A multi-threaded TCP port scanner and banner grabber built using Python while le
 - Argparse
 - TCP/IP
 - Multithreading
+- Thread Synchronization (Locks and Queues)
 
 ## Project Structure
 
@@ -29,6 +31,7 @@ port-scanner/
 ├── main.py
 ├── utils.py
 ├── banner.py
+├── race_demo.py
 └── README.md
 ```
 
@@ -95,7 +98,8 @@ The `--max-workers` option controls how many port-scanning tasks can run concurr
 | 3306 | MySQL |
 | 3389 | RDP |
 
-### Banner Grabbing
+## Banner Grabbing
+
 - Retrieves service banners from open TCP ports.
 - Identifies service information and software versions.
 - Handles connection timeouts and network errors.
@@ -114,13 +118,29 @@ Banner from scanme.nmap.org:22:
   SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.4
 ```
 
-### Error Handling and Robustness
-- Added `with` statement for automatic socket cleanup.
+## Thread Safety
+
+- Demonstrates race conditions when multiple threads modify shared data.
+- Uses `threading.Lock()` to protect shared results.
+- Demonstrates `queue.Queue()` for thread-safe communication between threads.
+- Uses `ThreadPoolExecutor` to manage concurrent scanning tasks without requiring manual locks for result collection.
+
+The `race_demo.py` file demonstrates the difference between unsafe and lock-protected counter operations.
+
+Run the demonstration:
+
+```bash
+python race_demo.py
+```
+
+## Error Handling and Robustness
+
+- Uses the `with` statement for automatic socket cleanup.
 - Improved port status classification:
   - `open` – Connection successful.
   - `closed` – Connection refused.
   - `no-response` – Connection timed out.
   - `blocked` – Permission denied.
   - `error` – Other network-related errors.
-- Added specific exception handling in `scanner.py` and `banner.py`.
-- Improved banner grabbing error reporting.
+- Includes specific exception handling in `scanner.py` and `banner.py`.
+- Improves banner-grabbing error reporting.

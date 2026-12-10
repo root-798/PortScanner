@@ -1,11 +1,12 @@
 """TCP port checking: the engine of the scanner."""
-from concurrent.futures import ThreadPoolExecutor, as_completed
 import logging
+import queue
 import socket
 import threading
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import utils
-import time
 
 log = logging.getLogger("portscanner")
 
@@ -52,13 +53,19 @@ def scan_ports(host, ports, timeout = utils.DEFAULT_TIMEOUT, max_workers=50, pro
     return results
 
 def scan_ports_threads(host, ports, timeout=utils.DEFAULT_TIMEOUT):
-    """One thread per port - naive, but honest about the idea."""
+    """One thread per port, results guarded by a lock."""
     results = []
-    threads = []
+    lock = threading.Lock()
 
-    for port in ports:
-        thread = threading.Thread(target=_check_and_record, args=(host, port, timeout, results))
-        threads.append(thread)
+    def check_and_record(port):
+        status = check_port(host, port, timeout)
+        with lock:
+            results.append((port, status))
+
+    threads = [threading.Thread(target=check_and_record, args=(port,))
+                for port in ports]
+
+    for thread in threads:
         thread.start()
 
     for thread in threads:
@@ -67,17 +74,39 @@ def scan_ports_threads(host, ports, timeout=utils.DEFAULT_TIMEOUT):
     results.sort()
     return results
 
-def _check_and_record(host, port, timeout, results):
-    status = check_port(host, port, timeout)
-    results.append((port, status))
+# def _check_and_record(host, port, timeout, results):
+#     status = check_port(host, port, timeout)
+#     results.append((port, status))
+
+def scan_ports_threads_queue(host, ports, timeout=utils.DEFAULT_TIMEOUT):
+    """One thread per port, results handed over a thread-safe queue."""
+    answers = queue.Queue()
+
+    def check_and_record(port):
+        answers.put((port, check_port(host, port, timeout)))
+
+    threads = [threading.Thread(target=check_and_record, args=(port,))
+                for port in ports]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    results = []
+    while not answers.empty():
+        results.append(answers.get())
+    results.sort()
+    return results
+    
 
 if __name__ == "__main__":
    
     quiet_host = "10.255.255.1"   # inside your own lab range - drops packets, perfect for measuring timeouts
     quiet_ports = list(range(21, 121))   # 100 silent doors
-    for crew in (5, 50, 200):
-        start = time.perf_counter()
-        scan_ports(quiet_host, quiet_ports, timeout=0.5, max_workers=crew)
-        seconds = time.perf_counter() - start
-        print(f"max_workers={crew:>3}: {seconds:6.2f}s")
+    
+    crew = 50
+    start = time.perf_counter()
+    scan_ports(quiet_host, quiet_ports, timeout=0.5, max_workers=crew)
+    seconds = time.perf_counter() - start
+    print(f"max_workers={crew:>3}: {seconds:6.2f}s")
 
