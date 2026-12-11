@@ -37,17 +37,19 @@ def scan_ports(host, ports, timeout = utils.DEFAULT_TIMEOUT, max_workers=50, pro
     """Scan ports with a bounded thread pool.Sorted (port, status) tuples back."""
     results = []
     with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        """No lock is needed: only the main thread collects and modifies results."""
         futures = {}
         for port in ports:
             futures[pool.submit(check_port, host, port, timeout)] = port
 
-    total = len(futures)
-    done = 0
-    for future in as_completed(futures):
-        results.append((futures[future],future.result()))
-        done +=1
-        if progress is not None:
-            progress(done, total)
+        total = len(futures)
+        done = 0
+        for future in as_completed(futures):
+            results.append((futures[future],future.result()))
+            done +=1
+
+            if progress is not None:
+                progress(done, total)
 
     results.sort()
     return results
@@ -97,7 +99,6 @@ def scan_ports_threads_queue(host, ports, timeout=utils.DEFAULT_TIMEOUT):
         results.append(answers.get())
     results.sort()
     return results
-    
 
 if __name__ == "__main__":
    

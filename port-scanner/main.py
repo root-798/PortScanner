@@ -33,12 +33,22 @@ def main():
     except ValueError as exc:
         print(f"Bad --ports value: {exc}")
         sys.exit(2)
+    
+    def show_progress(done, total):
+        if done % 25 == 0 or done == total:
+            print(f"  progress: {done}/{total} ports checked", flush=True) # flush=True
+
+    total_checks = len(ports)
+    if total_checks > 1000:
+        print(f"WARNING: this scan will attempt {total_checks} connections. "
+            "Large scane need authorization AND patience")
+
 
     print(f"Scanning {args.host} on {len(ports)} ports...")
     watch = utils.Stopwatch()
     watch.begin()
 
-    results = scanner.scan_ports(args.host, ports, args.timeout, max_workers=args.max_workers)
+    results = scanner.scan_ports(args.host, ports, args.timeout, max_workers=args.max_workers, progress=show_progress)
     watch.stop()
 
     open_count = sum(1 for _, status in results if status == utils.OPEN)
