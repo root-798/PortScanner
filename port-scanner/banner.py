@@ -3,9 +3,9 @@
 import argparse
 import logging
 import socket
+import threading
 
 import utils
-import threading
 
 BANNER_SEMAPHORE = threading.Semaphore(20)   # at most 20 banner grabs in flight
 
@@ -62,7 +62,7 @@ def http_banner(host, port=80, timeout=utils.DEFAULT_TIMEOUT):
    text = b"".join(chunks).decode(errors="replace")
    return text.split("\r\n\r\n")[0]
 
-   def polite_grab_banner(host, port, timeout=DEFAULT_TIMEOUT):
+   def polite_grab_banner(host, port, timeout=utils.DEFAULT_TIMEOUT):
     """grab_banner with a global cap on simultaneous grabs."""
     with BANNER_SEMAPHORE:
         return grab_banner(host, port, timeout)
