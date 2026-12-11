@@ -29,22 +29,33 @@ def service_name(port):
     """Return the common service for a port, or "unknown"."""
     return WELL_KNOWN_PORTS.get(port, "unknown")
 
-def parse_ports(text):
-    """Turn "22, 80, 443" into a sorted list of port numbers."""
+def parse_ports(port_string):
+    """Parse comma-separated ports and port ranges."""
+    ports = set()
 
-    ports =[]
-    for chunk in text.split(","):
-        chunk = chunk.strip()
-        if not chunk:
-            continue
-        port = int(chunk)
-        if not 1 <= port <= 65535:
-            raise ValueError(f"port {port} is out of range (1-65535)")
-        ports.append(port)
+    for part in port_string.split(","):
+        part = part.strip()
 
-    if not ports:
-        raise ValueError("no ports given")
-    return sorted(set(ports))
+        if "-" in part:
+            start, stop = map(int, part.split("-", 1))
+
+            if not (1 <= start <= 65535 and 1 <= stop <= 65535):
+                raise ValueError("ports must be between 1 and 65535")
+
+            if start > stop:
+                raise ValueError("range start must not exceed range end")
+
+            ports.update(range(start, stop + 1))
+
+        else:
+            port = int(part)
+
+            if not 1 <= port <= 65535:
+                raise ValueError("ports must be between 1 and 65535")
+
+            ports.add(port)
+
+    return sorted(ports)
 
 class Stopwatch:
     """Tiny timer: start it, stop it, read the seconds."""
