@@ -3,6 +3,7 @@
 import argparse
 import logging
 import sys
+import threading
 
 import logger as logger_setup
 import scanner
@@ -39,16 +40,25 @@ def main():
             print(f"  progress: {done}/{total} ports checked", flush=True) # flush=True
 
     total_checks = len(ports)
-    if total_checks > 1000:
-        print(f"WARNING: this scan will attempt {total_checks} connections. "
-            "Large scane need authorization AND patience")
+    if total_checks > 10:
+        print(f"\033[91mWARNING: this scan will attempt {total_checks} connections. "
+            "Large scan need authorization AND patience\033[0m")
 
 
     print(f"Scanning {args.host} on {len(ports)} ports...")
     watch = utils.Stopwatch()
     watch.begin()
 
-    results = scanner.scan_ports(args.host, ports, args.timeout, max_workers=args.max_workers, progress=show_progress)
+    # Create shared stop signal
+    stop_event = threading.Event()
+    
+    try:
+        results = scanner.scan_ports(args.host, ports, args.timeout, max_workers=args.max_workers, progress=show_progress, stop_event=stop_event)
+    
+    except KeyboardInterrupt:
+        #pressed before the pool even started
+        print("\nInterrupted before scanning started.")
+        sys.exit(130)
     watch.stop()
 
     open_count = sum(1 for _, status in results if status == utils.OPEN)
@@ -57,6 +67,13 @@ def main():
        print(f"{port:>6}  {status:<12}  {utils.service_name(port)}")
     print(f"{open_count} of {len(results)} ports are open "
         f"(scan took {watch.elapsed:.1f} seconds)")
+
+    if stop_event.is_set():
+        print(f"\nScan interrupted - {len(results)} of {len(ports)} ports checked. "
+              "Partial results above.")
+
+        sys.exit(130)
+    sys.exit(0 if open_count > 0 else 1)
     
 
 if __name__ == "__main__":
