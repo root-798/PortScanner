@@ -1,0 +1,66 @@
+{
+  "host": "127.0.0.1",
+  "scanned_at": "2026-12-15T12:06:36",
+  "results": [
+    {
+      "port": 21,
+      "status": "closed",
+      "service": "FTP"
+    },
+    {
+      "port": 22,
+      "status": "closed",
+      "service": "SSH"
+    },
+    {
+      "port": 23,
+      "status": "closed",
+      "service": "Telnet"
+    },
+    {
+      "port": 25,
+      "status": "closed",
+      "service": "SMTP"
+    },
+    {
+      "port": 53,
+      "status": "closed",
+      "service": "DNS"
+    },
+    {
+      "port": 80,
+      "status": "closed",
+      "service": "HTTP"
+    },
+    {
+      "port": 110,
+      "status": "closed",
+      "service": "POP3"
+    },
+    {
+      "port": 143,
+      "status": "closed",
+      "service": "IMAP"
+    },
+    {
+      "port": 443,
+      "status": "closed",
+      "service": "HTTPS"
+    },
+    {
+      "port": 445,
+      "status": "open",
+      "service": "SMB"
+    },
+    {
+      "port": 3306,
+      "status": "closed",
+      "service": "MySQL"
+    },
+    {
+      "port": 3389,
+      "status": "closed",
+      "service": "RDP"
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import sys
 import threading
 
 import logger as logger_setup
+import report
 import scanner
 import utils
 
@@ -17,6 +18,8 @@ def main():
     parser.add_argument("--timeout", type=float, default=1.0, help="seconds to wait per port")
     parser.add_argument("--verbose", action="store_true", help="show every check on the console")
     parser.add_argument("--max-workers", type=int, default=50, help="parallel connections (1-200)")
+    parser.add_argument("--json", action="store_true", help="save a JSON report in reports/")
+    parser.add_argument("--csv", action="store_true", help="save a CSV report in reports/")
     args = parser.parse_args()
 
     if not 1<= args.max_workers <= 200:
@@ -40,7 +43,7 @@ def main():
             print(f"  progress: {done}/{total} ports checked", flush=True) # flush=True
 
     total_checks = len(ports)
-    if total_checks > 10:
+    if total_checks > 1000:
         print(f"\033[91mWARNING: this scan will attempt {total_checks} connections. "
             "Large scan need authorization AND patience\033[0m")
 
@@ -67,6 +70,11 @@ def main():
        print(f"{port:>6}  {status:<12}  {utils.service_name(port)}")
     print(f"{open_count} of {len(results)} ports are open "
         f"(scan took {watch.elapsed:.1f} seconds)")
+
+    if args.json:
+        print(f"JSON report: {report.save_json(results, args.host)}")
+    if args.csv:
+        print(f"CSV report:  {report.save_csv(results, args.host)}")
 
     if stop_event.is_set():
         print(f"\nScan interrupted - {len(results)} of {len(ports)} ports checked. "
