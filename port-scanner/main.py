@@ -5,11 +5,12 @@ import logging
 import sys
 import threading
 
+import banner as banner_module
 import logger as logger_setup
 import report
 import scanner
 import utils
-import banner as banner_module
+
 
 def main():
     parser = argparse.ArgumentParser(description="Scan TCP ports on a host.")
